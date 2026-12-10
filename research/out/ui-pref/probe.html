@@ -1,0 +1,359 @@
+<!doctype html>
+<!-- =====================================================================
+     TWR · UI PREFERENCE PROBE
+     · Compare 18 isolated choices from the local design catalogue.
+     · Keep version 1 picks in one key; export without a network request.
+     · Record abstentions and sample counts; infer no automatic winner.
+     Public namespace: window.UIPREF
+     ===================================================================== -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>twr · Interface choices</title><style>
+:root{color-scheme:light;--bg:#f7f0d8;--surface:#fffdf7;--panel:#fff;--ink:#24201b;--muted:#625b4f;--line:#b4ab96;--accent:#2948b1;--on-accent:#fff;--grid:#e7e0cc;--soft:#e2e8fa;--spring:linear(0, 0.011, 0.039, 0.08, 0.129, 0.183, 0.239, 0.296, 0.352, 0.407, 0.459, 0.509, 0.555, 0.599, 0.639, 0.675, 0.709, 0.74, 0.768, 0.793, 0.816, 0.836, 0.855, 0.871, 0.886, 0.899, 0.911, 0.921, 0.931, 0.939, 0.946, 0.953, 0.958, 0.963, 0.968, 0.972, 0.975, 0.978, 0.981, 0.983, 0.985, 0.987, 0.989, 0.99, 0.992, 0.993, 0.994, 0.994, 1);--sans:"Liberation Sans","Segoe UI",Arial,sans-serif;--mono:"Liberation Mono",Consolas,monospace}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171a22;--surface:#222631;--panel:#2c313e;--ink:#f3efe6;--muted:#bbbfc9;--line:#686d7b;--accent:#b5c5ff;--on-accent:#1d294d;--grid:#303440;--soft:#333f60}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+.shell{width:90vw;max-width:1800px;margin:0 auto;padding:28px 0 100px}header{border-bottom:1px solid var(--ink);padding-bottom:20px}.topline,.toolbar,.navigation,.picks{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.topline{justify-content:space-between}h1{font-size:clamp(28px,3vw,48px);line-height:1.1;margin:8px 0 16px}h2{font-size:clamp(24px,2.1vw,36px);line-height:1.2;margin:8px 0 16px}h3{margin:0 0 14px;font-size:19px}p{margin:8px 0 16px}.eyebrow,.citation,.key-hint{font:12px/1.5 var(--mono)}.eyebrow{letter-spacing:.08em;text-transform:uppercase}.citation{color:var(--muted);overflow-wrap:anywhere;margin-top:20px}.test-note{max-width:100ch}.pair{padding:24px 0}.options{display:grid;grid-template-columns:1fr 1fr;gap:24px}.option{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:24px;min-width:0}.stage{min-height:280px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--panel);border-radius:8px}.stage>.demo-status{margin-bottom:0}.option[data-selected="true"]{outline:3px solid var(--accent);outline-offset:3px}
+button,select,input{font:inherit}button,select{min-width:44px;min-height:44px;border:1px solid var(--ink);border-radius:4px;padding:8px 14px;color:var(--ink);background:var(--panel);cursor:pointer}button:hover{background:var(--soft)}button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:4px}input[type="range"]{min-height:44px;width:min(340px,100%)}[hidden]{display:none!important}.picks{margin-top:24px}.picks button{flex:1 1 180px}.navigation{border-top:1px solid var(--line);padding-top:20px;justify-content:space-between}.navigation label{display:flex;align-items:center;gap:12px}.sample-panel{width:100%;max-width:440px;border:1px solid var(--ink);border-radius:8px;padding:20px;background:var(--surface);color:var(--ink)}.sample-panel p{font-size:15px}.sample-panel button{background:var(--panel);color:var(--ink)}.queue>div{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:4px;min-height:40px;font:13px var(--mono);border-bottom:1px solid var(--line)}.queue span{text-align:right}.dense .queue>div{min-height:32px}.airy .queue>div{min-height:48px}.modules{display:grid;width:100%;justify-items:center}.gap8{gap:8px}.gap16{gap:16px}.viewport{width:100%;min-height:250px;background:var(--grid);display:flex;justify-content:center;align-items:center}.mini-console .sample-panel{padding:10px}.mini-console .queue>div{font-size:clamp(8px,.9vw,13px)}.mini-console h3{font-size:16px}.w65{width:65%}.w86{width:86%}
+.paper{--surface:#f8efd9;--panel:#fff;--ink:#111;--line:#4a443b;--bg:#f8efd9;color-scheme:light}.night{--surface:#171a22;--panel:#222631;--ink:#f3efe6;--line:#686d7b;--bg:#171a22;color-scheme:dark}.hard{box-shadow:5px 5px 0 var(--ink)}.soft{box-shadow:0 1px 2px rgb(0 0 0 / .35),inset 0 1px 0 rgb(255 255 255 / .22)}.accent-button button,.accent-heading button,.accent-heading h3{background:var(--accent);color:var(--on-accent)}.accent-button h3,.accent-heading h3{padding:8px}.mono-heading h3{font-family:var(--mono)}.caps-heading h3{text-transform:uppercase}.thin{border-width:1px}.thick{border-width:3px;padding:18px}.switch{width:90px;height:44px;border:2px solid var(--ink);border-radius:25px;background:var(--grid);padding:4px;display:block}.thumb{display:block;width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);background:var(--surface);transform:translateX(0)}.switch[aria-pressed="true"]{background:var(--soft)}.switch[aria-pressed="true"] .thumb{transform:translateX(46px)}.routine .thumb,.routine .indicator{transition:transform 215ms ease-out}.tabs{width:225px;border-bottom:2px solid var(--line);position:relative;display:flex;padding-bottom:12px;font:650 12px var(--sans)}.tabs button{width:75px;padding:4px;font-size:11px;border:0;background:none;color:var(--ink)}.tabs button[aria-pressed="true"]{background:var(--soft);color:var(--ink)}.indicator{position:absolute;bottom:-2px;left:0;width:75px;height:4px;background:var(--accent)}.stepped .indicator{transition:transform 215ms steps(6,end)}.press{padding:13px 24px;border:2px solid var(--ink);background:var(--accent);color:var(--on-accent);font:750 13px var(--sans);box-shadow:5px 5px 0 var(--ink);transition:transform 280ms ease-out}.press.travel:active,.press.travel.held{transform:translate(5px,5px)}.press.static:active,.press.static.held{transform:none}.hit-button{display:grid;place-items:center;width:48px;height:48px;padding:15px;background:transparent;color:var(--accent);border:1px solid transparent;border-radius:4px;font-size:18px}.hit-button.outlined{border-color:var(--ink)}.balance-heading{font-size:clamp(18px,1.7vw,24px);font-weight:600;line-height:1.15;letter-spacing:-.045em;margin:15px 0 0;width:240px;max-width:100%;text-wrap:wrap;overflow-wrap:normal}.balance-heading.balanced{text-wrap:balance}.width-control{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:20px 0}.local-toast,.confirm-box{border:1px solid var(--ink);padding:12px;background:var(--soft)}.draft{border-bottom:1px solid var(--line);padding:12px}#p17 .stage{justify-content:flex-start;padding-top:90px}.placed-toast{position:absolute;bottom:12px;left:16px;right:16px;text-align:center}.invisible{visibility:hidden}.stage:has(.key-hint){justify-content:flex-start;padding-top:60px}#toast{position:fixed;bottom:16px;left:5vw;right:5vw;z-index:4;background:var(--ink);color:var(--bg);padding:16px;display:flex;align-items:center;gap:20px;box-shadow:0 4px 20px #0004}#toast button{background:var(--bg);color:var(--ink)}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;margin:24px 0}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-size:13px}.storage-note{color:var(--muted)}.results-actions{margin:20px 0}noscript{display:block;padding:24px;border:3px solid currentColor}
+@supports(transition-timing-function:linear(0,1)){.routine .thumb,.routine .indicator{transition-timing-function:var(--spring)}}
+@media(max-width:760px){.shell{width:94vw}.options{grid-template-columns:1fr}.option{padding:16px}.stage{min-height:230px}.topline{align-items:flex-start}.navigation{align-items:flex-start}.navigation label{flex-wrap:wrap}.picks button{flex-basis:42%}.mini-console .queue>div{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.press.travel:active,.press.travel.held{transform:none}}
+</style></head><body>
+<noscript>JavaScript is required to record choices. The first pair remains readable.</noscript>
+<div class="shell"><header><div class="topline"><div><p class="eyebrow">twr / preference evidence / version 1</p><h1>Choose the interface you would keep.</h1></div><p id="progress" role="status">0 / 18 answered</p></div>
+<p><b>Compare one change at a time.</b> Try both elements, then press A, B, N for neither, or X for can’t tell. Tab reaches every control; Enter or Space activates it. A pick moves to the next pair; Previous or the left arrow comes back.</p>
+<p id="motion-note"></p><p id="support-note" role="status"></p>
+<div class="toolbar"><button type="button" id="theme">Use dark theme</button><button type="button" id="show-results">Results</button><button type="button" id="export">Export JSON</button><button type="button" id="reset">Reset picks</button></div>
+<p id="storage" class="storage-note" role="status"></p><p id="export-status" role="status"></p></header>
+<main><div id="probe"><section class="pair" id="p01" aria-labelledby="p01-title" >
+<p class="eyebrow">01 / 18 · width</p><h2 id="p01-title" tabindex="-1">How much of the frame should the console use?</h2>
+<p class="test-note">Only shell width changes. These are scaled frames, not a 1920px usability test. Ratios come from memory.md § Layout and speedcubing/NOTES.md; the component comes from nothing.</p><div class="options"><article class="option" id="p01-a" tabindex="0" aria-labelledby="p01-a-title">
+<h3 id="p01-a-title">A · 65% frame</h3>
+<div class="stage"><div class="viewport"><div class="mini-console w65"><div class="sample-panel "><h3>Departure queue</h3><div class="queue"><div><b>AIC204</b><span>00:32</span><span>Ready</span></div><div><b>IGO615</b><span>01:08</span><span>Ready</span></div><div><b>VTI302</b><span>02:14</span><span>Ready</span></div><div><b>AXB901</b><span>03:27</span><span>Ready</span></div></div></div></div></div></div>
+<p class="citation">[observed source] index.html · nothing · 1px border; 8px radius; mono labels</p></article><article class="option" id="p01-b" tabindex="0" aria-labelledby="p01-b-title">
+<h3 id="p01-b-title">B · 86% frame</h3>
+<div class="stage"><div class="viewport"><div class="mini-console w86"><div class="sample-panel "><h3>Departure queue</h3><div class="queue"><div><b>AIC204</b><span>00:32</span><span>Ready</span></div><div><b>IGO615</b><span>01:08</span><span>Ready</span></div><div><b>VTI302</b><span>02:14</span><span>Ready</span></div><div><b>AXB901</b><span>03:27</span><span>Ready</span></div></div></div></div></div></div>
+<p class="citation">[observed source] index.html · nothing · 1px border; 8px radius; mono labels</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · 65% frame</button><button type="button" data-pick="B" aria-pressed="false">B · 86% frame</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p02" aria-labelledby="p02-title" hidden>
+<p class="eyebrow">02 / 18 · density</p><h2 id="p02-title" tabindex="-1">How close should queue rows sit?</h2>
+<p class="test-note">Only row height changes. Rows contain no controls. The 32px and 48px test levels are authored; every control remains at least 44px.</p><div class="options"><article class="option" id="p02-a" tabindex="0" aria-labelledby="p02-a-title">
+<h3 id="p02-a-title">A · 32px rows</h3>
+<div class="stage"><div class="sample-panel dense"><h3>Departure queue</h3><div class="queue"><div><b>AIC204</b><span>00:32</span><span>Ready</span></div><div><b>IGO615</b><span>01:08</span><span>Ready</span></div><div><b>VTI302</b><span>02:14</span><span>Ready</span></div><div><b>AXB901</b><span>03:27</span><span>Ready</span></div></div></div></div>
+<p class="citation">[observed source] index.html · nothing · 1px border; 8px radius; mono labels</p></article><article class="option" id="p02-b" tabindex="0" aria-labelledby="p02-b-title">
+<h3 id="p02-b-title">B · 48px rows</h3>
+<div class="stage"><div class="sample-panel airy"><h3>Departure queue</h3><div class="queue"><div><b>AIC204</b><span>00:32</span><span>Ready</span></div><div><b>IGO615</b><span>01:08</span><span>Ready</span></div><div><b>VTI302</b><span>02:14</span><span>Ready</span></div><div><b>AXB901</b><span>03:27</span><span>Ready</span></div></div></div></div>
+<p class="citation">[observed source] index.html · nothing · 1px border; 8px radius; mono labels</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · 32px rows</button><button type="button" data-pick="B" aria-pressed="false">B · 48px rows</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p03" aria-labelledby="p03-title" hidden>
+<p class="eyebrow">03 / 18 · density</p><h2 id="p03-title" tabindex="-1">How much space belongs between modules?</h2>
+<p class="test-note">Only the gap changes. Using the Nothing radius as a gap is an authored comparison, not its prescribed layout.</p><div class="options"><article class="option" id="p03-a" tabindex="0" aria-labelledby="p03-a-title">
+<h3 id="p03-a-title">A · 8px gaps</h3>
+<div class="stage"><div class="modules gap8"><div class="sample-panel "><h3>Departure queue</h3><div class="queue"><div><b>AIC204</b><span>00:32</span><span>Ready</span></div><div><b>IGO615</b><span>01:08</span><span>Ready</span></div><div><b>VTI302</b><span>02:14</span><span>Ready</span></div><div><b>AXB901</b><span>03:27</span><span>Ready</span></div></div></div><div class="sample-panel "><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div></div>
+<p class="citation">[observed source] index.html · nothing · 8px radius reused as test gap</p></article><article class="option" id="p03-b" tabindex="0" aria-labelledby="p03-b-title">
+<h3 id="p03-b-title">B · 16px gaps</h3>
+<div class="stage"><div class="modules gap16"><div class="sample-panel "><h3>Departure queue</h3><div class="queue"><div><b>AIC204</b><span>00:32</span><span>Ready</span></div><div><b>IGO615</b><span>01:08</span><span>Ready</span></div><div><b>VTI302</b><span>02:14</span><span>Ready</span></div><div><b>AXB901</b><span>03:27</span><span>Ready</span></div></div></div><div class="sample-panel "><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div></div>
+<p class="citation">[observed source] index.html · bento · gap:16px</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · 8px gaps</button><button type="button" data-pick="B" aria-pressed="false">B · 16px gaps</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p04" aria-labelledby="p04-title" hidden>
+<p class="eyebrow">04 / 18 · surface</p><h2 id="p04-title" tabindex="-1">Which surface belongs behind the same console?</h2>
+<p class="test-note">Only the surface palette changes, including readable foregrounds. Both use the same border, font and layout. These swatches stay fixed when the surrounding page theme changes.</p><div class="options"><article class="option" id="p04-a" tabindex="0" aria-labelledby="p04-a-title">
+<h3 id="p04-a-title">A · Paper</h3>
+<div class="stage"><div class="sample-panel paper"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · cream · #f8efd9; #ffffff; #111111; 5px 5px 0</p></article><article class="option" id="p04-b" tabindex="0" aria-labelledby="p04-b-title">
+<h3 id="p04-b-title">B · Dark</h3>
+<div class="stage"><div class="sample-panel night"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] animations.html · :root[data-theme=&quot;dark&quot;] · #171a22; #222631; #f3efe6</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Paper</button><button type="button" data-pick="B" aria-pressed="false">B · Dark</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p05" aria-labelledby="p05-title" hidden>
+<p class="eyebrow">05 / 18 · shadow</p><h2 id="p05-title" tabindex="-1">Does the control need a hard shadow?</h2>
+<p class="test-note">Only shadow changes. Neither option moves on hover.</p><div class="options"><article class="option" id="p05-a" tabindex="0" aria-labelledby="p05-a-title">
+<h3 id="p05-a-title">A · 5px hard shadow</h3>
+<div class="stage"><div class="sample-panel hard"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · cream · #f8efd9; #ffffff; #111111; 5px 5px 0</p></article><article class="option" id="p05-b" tabindex="0" aria-labelledby="p05-b-title">
+<h3 id="p05-b-title">B · No shadow</h3>
+<div class="stage"><div class="sample-panel "><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · nothing · 1px border; 8px radius; mono labels</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · 5px hard shadow</button><button type="button" data-pick="B" aria-pressed="false">B · No shadow</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p06" aria-labelledby="p06-title" hidden>
+<p class="eyebrow">06 / 18 · shadow</p><h2 id="p06-title" tabindex="-1">Which shadow reads as a control?</h2>
+<p class="test-note">Only shadow changes. The soft recipe is Flat 2.0, not a full neumorphic redesign.</p><div class="options"><article class="option" id="p06-a" tabindex="0" aria-labelledby="p06-a-title">
+<h3 id="p06-a-title">A · Hard shadow</h3>
+<div class="stage"><div class="sample-panel hard"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · cream · #f8efd9; #ffffff; #111111; 5px 5px 0</p></article><article class="option" id="p06-b" tabindex="0" aria-labelledby="p06-b-title">
+<h3 id="p06-b-title">B · Soft shadow</h3>
+<div class="stage"><div class="sample-panel soft"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · flat · 0 1px 2px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .22)</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Hard shadow</button><button type="button" data-pick="B" aria-pressed="false">B · Soft shadow</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p07" aria-labelledby="p07-title" hidden>
+<p class="eyebrow">07 / 18 · colour</p><h2 id="p07-title" tabindex="-1">How far should the accent extend?</h2>
+<p class="test-note">Only accent coverage changes. The hue, wording, geometry and button remain the same.</p><div class="options"><article class="option" id="p07-a" tabindex="0" aria-labelledby="p07-a-title">
+<h3 id="p07-a-title">A · Button only</h3>
+<div class="stage"><div class="sample-panel accent-button"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] animations.html · :root · --accent:#2948b1; --on-accent:#fff</p></article><article class="option" id="p07-b" tabindex="0" aria-labelledby="p07-b-title">
+<h3 id="p07-b-title">B · Button and heading</h3>
+<div class="stage"><div class="sample-panel accent-heading"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] animations.html · :root · same tokens</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Button only</button><button type="button" data-pick="B" aria-pressed="false">B · Button and heading</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p08" aria-labelledby="p08-title" hidden>
+<p class="eyebrow">08 / 18 · type</p><h2 id="p08-title" tabindex="-1">Which face belongs on a heading?</h2>
+<p class="test-note">Only the heading family changes. System fallbacks are intentional; no downloaded font is used.</p><div class="options"><article class="option" id="p08-a" tabindex="0" aria-labelledby="p08-a-title">
+<h3 id="p08-a-title">A · Sans heading</h3>
+<div class="stage"><div class="sample-panel "><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · nothing · 1px border; 8px radius; mono labels</p></article><article class="option" id="p08-b" tabindex="0" aria-labelledby="p08-b-title">
+<h3 id="p08-b-title">B · Mono heading</h3>
+<div class="stage"><div class="sample-panel mono-heading"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · nothing · 1px border; 8px radius; mono labels</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Sans heading</button><button type="button" data-pick="B" aria-pressed="false">B · Mono heading</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p09" aria-labelledby="p09-title" hidden>
+<p class="eyebrow">09 / 18 · type</p><h2 id="p09-title" tabindex="-1">How should the heading be cased?</h2>
+<p class="test-note">Only case changes. Both headings use the same sans font and weight; this does not compare the complete looks.</p><div class="options"><article class="option" id="p09-a" tabindex="0" aria-labelledby="p09-a-title">
+<h3 id="p09-a-title">A · Mixed case</h3>
+<div class="stage"><div class="sample-panel "><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · quiet · mixed-case headings</p></article><article class="option" id="p09-b" tabindex="0" aria-labelledby="p09-b-title">
+<h3 id="p09-b-title">B · Uppercase</h3>
+<div class="stage"><div class="sample-panel caps-heading"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · nothing · uppercase mono labels</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Mixed case</button><button type="button" data-pick="B" aria-pressed="false">B · Uppercase</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p10" aria-labelledby="p10-title" hidden>
+<p class="eyebrow">10 / 18 · chrome</p><h2 id="p10-title" tabindex="-1">How heavy should the panel boundary be?</h2>
+<p class="test-note">Only border width changes. Both panels have the same external dimensions and no shadow.</p><div class="options"><article class="option" id="p10-a" tabindex="0" aria-labelledby="p10-a-title">
+<h3 id="p10-a-title">A · 1px border</h3>
+<div class="stage"><div class="sample-panel thin"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · nothing · 1px border; 8px radius; mono labels</p></article><article class="option" id="p10-b" tabindex="0" aria-labelledby="p10-b-title">
+<h3 id="p10-b-title">B · 3px border</h3>
+<div class="stage"><div class="sample-panel thick"><h3>Runway 29L</h3><p>AIC204 · ready for departure</p><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div></div>
+<p class="citation">[observed source] index.html · cream · #f8efd9; #ffffff; #111111; 5px 5px 0</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · 1px border</button><button type="button" data-pick="B" aria-pressed="false">B · 3px border</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p11" aria-labelledby="p11-title" hidden>
+<p class="eyebrow">11 / 18 · motion</p><h2 id="p11-title" tabindex="-1">Should a toggle show its travel?</h2>
+<p class="test-note">Activate both switches. Only duration changes: 0 versus the catalogue routine spring. Reduced motion makes both instant; choose Can’t tell in that case.</p><div class="options"><article class="option" id="p11-a" tabindex="0" aria-labelledby="p11-a-title">
+<h3 id="p11-a-title">A · Instant</h3>
+<div class="stage"><button type="button" class="switch instant" data-demo="toggle" aria-pressed="false" aria-label="Toggle runway lights"><span class="thumb"></span></button><p class="demo-status" role="status">Lights off</p></div>
+<p class="citation">[observed source] animations.html · spec-toggle · specimen adapted with md/designs.md --spring-routine; k1200 / damping 1 / 215ms</p></article><article class="option" id="p11-b" tabindex="0" aria-labelledby="p11-b-title">
+<h3 id="p11-b-title">B · 215ms spring</h3>
+<div class="stage"><button type="button" class="switch routine" data-demo="toggle" aria-pressed="false" aria-label="Toggle runway lights"><span class="thumb"></span></button><p class="demo-status" role="status">Lights off</p></div>
+<p class="citation">[observed source] animations.html · spec-toggle · specimen adapted with md/designs.md --spring-routine; k1200 / damping 1 / 215ms</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Instant</button><button type="button" data-pick="B" aria-pressed="false">B · 215ms spring</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p12" aria-labelledby="p12-title" hidden>
+<p class="eyebrow">12 / 18 · motion</p><h2 id="p12-title" tabindex="-1">Should a selection move smoothly or in steps?</h2>
+<p class="test-note">Select the same tab on each side. Both last 215ms and move 75px per tab; only the easing changes. Using stepped easing on tabs is a test adaptation.</p><div class="options"><article class="option" id="p12-a" tabindex="0" aria-labelledby="p12-a-title">
+<h3 id="p12-a-title">A · Routine spring</h3>
+<div class="stage"><div class="tabs routine"><button type="button" data-demo="tab" data-index="0" aria-pressed="true">Arrival</button><button type="button" data-demo="tab" data-index="1" aria-pressed="false">Ground</button><button type="button" data-demo="tab" data-index="2" aria-pressed="false">Departure</button><span class="indicator"></span></div><p class="demo-status" role="status">Arrival selected</p></div>
+<p class="citation">[observed source] animations.html · spec-tabs · specimen adapted with md/designs.md --spring-routine; k1200 / damping 1 / 215ms</p></article><article class="option" id="p12-b" tabindex="0" aria-labelledby="p12-b-title">
+<h3 id="p12-b-title">B · Six steps</h3>
+<div class="stage"><div class="tabs stepped"><button type="button" data-demo="tab" data-index="0" aria-pressed="true">Arrival</button><button type="button" data-demo="tab" data-index="1" aria-pressed="false">Ground</button><button type="button" data-demo="tab" data-index="2" aria-pressed="false">Departure</button><span class="indicator"></span></div><p class="demo-status" role="status">Arrival selected</p></div>
+<p class="citation">[observed source] animations.html · stepped · steps(6,end)</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Routine spring</button><button type="button" data-pick="B" aria-pressed="false">B · Six steps</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p13" aria-labelledby="p13-title" hidden>
+<p class="eyebrow">13 / 18 · motion</p><h2 id="p13-title" tabindex="-1">Should pressing a control move its surface?</h2>
+<p class="test-note">Hold with pointer or Space; release to return. Only travel changes; the shadow stays fixed to isolate it. This is a transition adaptation of the catalogue keyframes.</p><div class="options"><article class="option" id="p13-a" tabindex="0" aria-labelledby="p13-a-title">
+<h3 id="p13-a-title">A · No travel</h3>
+<div class="stage"><button type="button" class="press static" data-demo="press" aria-pressed="false">Press and release</button><p class="demo-status" role="status">Ready</p></div>
+<p class="citation">[observed source] animations.html · spec-press · 280ms; 5px hard shadow</p></article><article class="option" id="p13-b" tabindex="0" aria-labelledby="p13-b-title">
+<h3 id="p13-b-title">B · 5px travel</h3>
+<div class="stage"><button type="button" class="press travel" data-demo="press" aria-pressed="false">Press and release</button><p class="demo-status" role="status">Ready</p></div>
+<p class="citation">[observed source] animations.html · spec-press · translate(5px,5px); 280ms</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · No travel</button><button type="button" data-pick="B" aria-pressed="false">B · 5px travel</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p14" aria-labelledby="p14-title" hidden>
+<p class="eyebrow">14 / 18 · feedback</p><h2 id="p14-title" tabindex="-1">When removing a draft note, when should reversal happen?</h2>
+<p class="test-note">Only the decision sequence changes. This removes a local demonstration draft, never a clearance. The confirmation is inline; there is no browser confirm().</p><div class="options"><article class="option" id="p14-a" tabindex="0" aria-labelledby="p14-a-title">
+<h3 id="p14-a-title">A · Remove, then undo</h3>
+<div class="stage"><div class="draft">Draft: hold at A1</div><button type="button" data-demo="delete-undo">Remove draft</button><div class="local-toast" role="status" hidden>Draft removed. <button type="button" data-demo="restore">Undo</button></div></div>
+<p class="citation">[observed source] ui-tips.html · undo-toasts · live interaction adapted below</p></article><article class="option" id="p14-b" tabindex="0" aria-labelledby="p14-b-title">
+<h3 id="p14-b-title">B · Confirm, then remove</h3>
+<div class="stage"><div class="draft">Draft: hold at A1</div><button type="button" data-demo="ask-delete">Remove draft</button><div class="confirm-box" hidden><p>Remove this draft?</p><button type="button" data-demo="confirm-delete">Remove</button><button type="button" data-demo="cancel-delete">Keep</button></div><button type="button" data-demo="restore" hidden>Restore demo draft</button><p class="demo-status" role="status"></p></div>
+<p class="citation">[observed source] ui-tips.html · undo-toasts · live interaction adapted below</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Remove, then undo</button><button type="button" data-pick="B" aria-pressed="false">B · Confirm, then remove</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p15" aria-labelledby="p15-title" hidden>
+<p class="eyebrow">15 / 18 · input</p><h2 id="p15-title" tabindex="-1">Should a 48px target show its full boundary?</h2>
+<p class="test-note">Only the visible boundary changes. Both targets are 48×48px. This tests whether the target needs visible chrome; it does not test smaller unsafe targets.</p><div class="options"><article class="option" id="p15-a" tabindex="0" aria-labelledby="p15-a-title">
+<h3 id="p15-a-title">A · Visible target</h3>
+<div class="stage"><button type="button" class="hit-button outlined" data-demo="hit" aria-label="Add a note">+</button><p class="demo-status" role="status">0 activations</p></div>
+<p class="citation">[observed source] ui-tips.html · hit-slop · live interaction adapted below</p></article><article class="option" id="p15-b" tabindex="0" aria-labelledby="p15-b-title">
+<h3 id="p15-b-title">B · Unboxed target</h3>
+<div class="stage"><button type="button" class="hit-button" data-demo="hit" aria-label="Add a note">+</button><p class="demo-status" role="status">0 activations</p></div>
+<p class="citation">[observed source] ui-tips.html · hit-slop · live interaction adapted below</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Visible target</button><button type="button" data-pick="B" aria-pressed="false">B · Unboxed target</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p16" aria-labelledby="p16-title" hidden>
+<p class="eyebrow">16 / 18 · type</p><h2 id="p16-title" tabindex="-1">Should a heading balance its lines?</h2>
+<p class="test-note">Only text-wrap changes. Use the shared width control below. If both look identical at a width, choose Can’t tell.</p><div class="options"><article class="option" id="p16-a" tabindex="0" aria-labelledby="p16-a-title">
+<h3 id="p16-a-title">A · Normal wrapping</h3>
+<div class="stage"><h3 class="balance-heading">Good interfaces make room for the details.</h3></div>
+<p class="citation">[observed source] ui-tips.html · balanced-headers · live interaction adapted below</p></article><article class="option" id="p16-b" tabindex="0" aria-labelledby="p16-b-title">
+<h3 id="p16-b-title">B · Balanced wrapping</h3>
+<div class="stage"><h3 class="balance-heading balanced">Good interfaces make room for the details.</h3></div>
+<p class="citation">[observed source] ui-tips.html · balanced-headers · live interaction adapted below</p></article></div><label class="width-control">Heading width <input type="range" data-width min="160" max="340" value="240" step="10"><output>240px</output></label>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Normal wrapping</button><button type="button" data-pick="B" aria-pressed="false">B · Balanced wrapping</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p17" aria-labelledby="p17-title" hidden>
+<p class="eyebrow">17 / 18 · feedback</p><h2 id="p17-title" tabindex="-1">Where should a save acknowledgement appear?</h2>
+<p class="test-note">Only acknowledgement position changes. Text and persistence are identical; the bottom message stays inside its card to avoid obscuring the other option.</p><div class="options"><article class="option" id="p17-a" tabindex="0" aria-labelledby="p17-a-title">
+<h3 id="p17-a-title">A · Beside the action</h3>
+<div class="stage"><button type="button" data-demo="save">Save note</button><p class="demo-status" role="status">Ready</p></div>
+<p class="citation">[observed source] index.html · nothing · [SAVED] inline</p></article><article class="option" id="p17-b" tabindex="0" aria-labelledby="p17-b-title">
+<h3 id="p17-b-title">B · At the card’s bottom</h3>
+<div class="stage"><button type="button" data-demo="save">Save note</button><p class="demo-status placed-toast" role="status">Ready</p></div>
+<p class="citation">[observed source] ui-tips.html · undo-toasts · live interaction adapted below</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Beside the action</button><button type="button" data-pick="B" aria-pressed="false">B · At the card’s bottom</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<section class="pair" id="p18" aria-labelledby="p18-title" hidden>
+<p class="eyebrow">18 / 18 · input</p><h2 id="p18-title" tabindex="-1">Should the action expose its key?</h2>
+<p class="test-note">Only the visible shortcut hint changes; both cards accept Enter when focused. This is a command-menu discoverability adaptation, not a complete command palette.</p><div class="options"><article class="option" id="p18-a" tabindex="0" aria-labelledby="p18-a-title">
+<h3 id="p18-a-title">A · Visible key hint</h3>
+<div class="stage"><button type="button" data-demo="send">Send clearance</button><p class="key-hint">Enter sends while this card has focus</p><p class="demo-status" role="status">Draft ready</p></div>
+<p class="citation">[observed source] ui-tips.html · command-menu · live interaction adapted below</p></article><article class="option" id="p18-b" tabindex="0" aria-labelledby="p18-b-title">
+<h3 id="p18-b-title">B · No key hint</h3>
+<div class="stage"><button type="button" data-demo="send">Send clearance</button><p class="key-hint invisible" aria-hidden="true">Enter sends while this card has focus</p><p class="demo-status" role="status">Draft ready</p></div>
+<p class="citation">[observed source] ui-tips.html · command-menu · live interaction adapted below</p></article></div>
+<div class="picks" role="group" aria-label="Choose one option"><button type="button" data-pick="A" aria-pressed="false">A · Visible key hint</button><button type="button" data-pick="B" aria-pressed="false">B · No key hint</button><button type="button" data-pick="N" aria-pressed="false">N · Neither</button><button type="button" data-pick="X" aria-pressed="false">X · Can’t tell</button></div><p class="pick-state" role="status">No pick yet</p></section>
+<nav class="navigation" aria-label="Comparisons"><button type="button" id="previous" disabled>Previous pair</button><label for="jump">Go to pair <select id="jump"><option value="0">01 · width</option><option value="1">02 · density</option><option value="2">03 · density</option><option value="3">04 · surface</option><option value="4">05 · shadow</option><option value="5">06 · shadow</option><option value="6">07 · colour</option><option value="7">08 · type</option><option value="8">09 · type</option><option value="9">10 · chrome</option><option value="10">11 · motion</option><option value="11">12 · motion</option><option value="12">13 · motion</option><option value="13">14 · feedback</option><option value="14">15 · input</option><option value="15">16 · type</option><option value="16">17 · feedback</option><option value="17">18 · input</option></select></label><button type="button" id="next">Next pair</button></nav></div>
+<section id="results" hidden aria-labelledby="results-title"><h2 id="results-title" tabindex="-1">Picks by axis</h2>
+<p><b>Each tally shows its sample size.</b> Answered includes Neither and Can’t tell; A/B choices excludes them. A does not mean the same preference across pairs, so these totals do not rank your taste. Use the per-pair wording below.</p>
+<div class="table-wrap"><table><thead><tr><th>Axis</th><th>Offered</th><th>Answered</th><th>A/B choices</th><th>A</th><th>B</th><th>Neither</th><th>Can’t tell</th></tr></thead><tbody id="axis-rows"></tbody></table></div>
+<h3>Recorded choices</h3><div class="table-wrap"><table><thead><tr><th>Pair</th><th>Axis</th><th>Question</th><th>Choice</th><th>Viewing conditions</th></tr></thead><tbody id="pick-rows"></tbody></table></div>
+<button type="button" id="back">Return to current pair</button></section></main>
+<footer><p class="citation">[observed source] Catalogue values: index.html data IDs cream / nothing / flat / quiet / bento; animations.html :root, spec-toggle, spec-tabs, spec-press and language stepped; routine spring from md/designs.md --spring-routine; ui-tips.html hit-slop, undo-toasts, balanced-headers, command-menu. Source identifiers on each card are catalogue data IDs unless prefixed spec-. These are component excerpts, not complete copies of their source styles.</p><p class="citation">[inferred method] One person, 18 comparisons, fixed A/B positions. Results can be affected by order, familiarity and context. No browser verification has been run; see NOTES.md for static checks. Source: this probe’s PAIRS and event handlers.</p></footer></div>
+<div id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span><button type="button" id="undo-reset">Undo reset</button><button type="button" id="dismiss-toast">Dismiss</button></div>
+<script>
+(function () {
+  "use strict";
+  const KEY = "twr.uipref.v1";
+  const SCHEMA_VERSION = 1;
+  const PAIRS = [{"id": "p01", "axis": "width", "title": "How much of the frame should the console use?", "a": "65% frame", "b": "86% frame", "sa": "index.html · nothing · 1px border; 8px radius; mono labels", "sb": "index.html · nothing · 1px border; 8px radius; mono labels"}, {"id": "p02", "axis": "density", "title": "How close should queue rows sit?", "a": "32px rows", "b": "48px rows", "sa": "index.html · nothing · 1px border; 8px radius; mono labels", "sb": "index.html · nothing · 1px border; 8px radius; mono labels"}, {"id": "p03", "axis": "density", "title": "How much space belongs between modules?", "a": "8px gaps", "b": "16px gaps", "sa": "index.html · nothing · 8px radius reused as test gap", "sb": "index.html · bento · gap:16px"}, {"id": "p04", "axis": "surface", "title": "Which surface belongs behind the same console?", "a": "Paper", "b": "Dark", "sa": "index.html · cream · #f8efd9; #ffffff; #111111; 5px 5px 0", "sb": "animations.html · :root[data-theme=\"dark\"] · #171a22; #222631; #f3efe6"}, {"id": "p05", "axis": "shadow", "title": "Does the control need a hard shadow?", "a": "5px hard shadow", "b": "No shadow", "sa": "index.html · cream · #f8efd9; #ffffff; #111111; 5px 5px 0", "sb": "index.html · nothing · 1px border; 8px radius; mono labels"}, {"id": "p06", "axis": "shadow", "title": "Which shadow reads as a control?", "a": "Hard shadow", "b": "Soft shadow", "sa": "index.html · cream · #f8efd9; #ffffff; #111111; 5px 5px 0", "sb": "index.html · flat · 0 1px 2px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .22)"}, {"id": "p07", "axis": "colour", "title": "How far should the accent extend?", "a": "Button only", "b": "Button and heading", "sa": "animations.html · :root · --accent:#2948b1; --on-accent:#fff", "sb": "animations.html · :root · same tokens"}, {"id": "p08", "axis": "type", "title": "Which face belongs on a heading?", "a": "Sans heading", "b": "Mono heading", "sa": "index.html · nothing · 1px border; 8px radius; mono labels", "sb": "index.html · nothing · 1px border; 8px radius; mono labels"}, {"id": "p09", "axis": "type", "title": "How should the heading be cased?", "a": "Mixed case", "b": "Uppercase", "sa": "index.html · quiet · mixed-case headings", "sb": "index.html · nothing · uppercase mono labels"}, {"id": "p10", "axis": "chrome", "title": "How heavy should the panel boundary be?", "a": "1px border", "b": "3px border", "sa": "index.html · nothing · 1px border; 8px radius; mono labels", "sb": "index.html · cream · #f8efd9; #ffffff; #111111; 5px 5px 0"}, {"id": "p11", "axis": "motion", "title": "Should a toggle show its travel?", "a": "Instant", "b": "215ms spring", "sa": "animations.html · spec-toggle · specimen adapted with md/designs.md --spring-routine; k1200 / damping 1 / 215ms", "sb": "animations.html · spec-toggle · specimen adapted with md/designs.md --spring-routine; k1200 / damping 1 / 215ms"}, {"id": "p12", "axis": "motion", "title": "Should a selection move smoothly or in steps?", "a": "Routine spring", "b": "Six steps", "sa": "animations.html · spec-tabs · specimen adapted with md/designs.md --spring-routine; k1200 / damping 1 / 215ms", "sb": "animations.html · stepped · steps(6,end)"}, {"id": "p13", "axis": "motion", "title": "Should pressing a control move its surface?", "a": "No travel", "b": "5px travel", "sa": "animations.html · spec-press · 280ms; 5px hard shadow", "sb": "animations.html · spec-press · translate(5px,5px); 280ms"}, {"id": "p14", "axis": "feedback", "title": "When removing a draft note, when should reversal happen?", "a": "Remove, then undo", "b": "Confirm, then remove", "sa": "ui-tips.html · undo-toasts · live interaction adapted below", "sb": "ui-tips.html · undo-toasts · live interaction adapted below"}, {"id": "p15", "axis": "input", "title": "Should a 48px target show its full boundary?", "a": "Visible target", "b": "Unboxed target", "sa": "ui-tips.html · hit-slop · live interaction adapted below", "sb": "ui-tips.html · hit-slop · live interaction adapted below"}, {"id": "p16", "axis": "type", "title": "Should a heading balance its lines?", "a": "Normal wrapping", "b": "Balanced wrapping", "sa": "ui-tips.html · balanced-headers · live interaction adapted below", "sb": "ui-tips.html · balanced-headers · live interaction adapted below"}, {"id": "p17", "axis": "feedback", "title": "Where should a save acknowledgement appear?", "a": "Beside the action", "b": "At the card’s bottom", "sa": "index.html · nothing · [SAVED] inline", "sb": "ui-tips.html · undo-toasts · live interaction adapted below"}, {"id": "p18", "axis": "input", "title": "Should the action expose its key?", "a": "Visible key hint", "b": "No key hint", "sa": "ui-tips.html · command-menu · live interaction adapted below", "sb": "ui-tips.html · command-menu · live interaction adapted below"}];
+  const AXES = ["width","density","surface","shadow","colour","type","chrome","motion","feedback","input"];
+  const $ = id => document.getElementById(id);
+  const sections = PAIRS.map(pair => $(pair.id));
+  const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+  const themeQuery = matchMedia("(prefers-color-scheme: dark)");
+  let state = {schemaVersion:SCHEMA_VERSION,theme:themeQuery.matches?"dark":"light",picks:{}};
+  let index = 0;
+  let undo = null;
+  let writable = true;
+  let storageMessage = "Picks save on this browser under twr.uipref.v1. File storage behaviour depends on your browser.";
+  function valid(value) {
+    return value && value.schemaVersion === SCHEMA_VERSION && ["light","dark"].includes(value.theme) && value.picks && typeof value.picks === "object" && !Array.isArray(value.picks) &&
+      Object.entries(value.picks).every(([id,pick]) => PAIRS.some(p=>p.id===id) && pick && ["A","B","N","X"].includes(pick.choice) && typeof pick.at === "string" && ["light","dark"].includes(pick.theme) && typeof pick.reducedMotion === "boolean");
+  }
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw !== null) {
+      const saved = JSON.parse(raw);
+      if (!valid(saved)) throw new Error("Unknown or damaged schema");
+      state = saved;
+    }
+  } catch (_) {
+    writable = false;
+    storageMessage = "Saved state could not be read or has an unknown schema. It will not be overwritten. New picks stay in memory; Export downloads them.";
+  }
+  function persist() {
+    if (writable) {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); }
+      catch (_) { writable=false; storageMessage="Storage is unavailable. Picks stay in memory; Export downloads them."; }
+    }
+    $("storage").textContent = storageMessage;
+  }
+  function totals() {
+    return AXES.map(axis => {
+      const pairs=PAIRS.filter(p=>p.axis===axis), row={axis,offered:pairs.length,A:0,B:0,N:0,X:0,answered:0,decisive:0};
+      pairs.forEach(p=>{const pick=state.picks[p.id];if(pick){row[pick.choice]++;row.answered++;if(["A","B"].includes(pick.choice))row.decisive++;}});
+      return row;
+    });
+  }
+  function renderResults() {
+    $("axis-rows").replaceChildren();
+    totals().forEach(row=>{
+      const tr=document.createElement("tr");
+      [row.axis,row.offered,row.answered,row.decisive,row.A,row.B,row.N,row.X].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});
+      $("axis-rows").append(tr);
+    });
+    $("pick-rows").replaceChildren();
+    PAIRS.forEach(p=>{
+      const pick=state.picks[p.id],tr=document.createElement("tr");
+      const label=pick ? ({A:p.a,B:p.b,N:"Neither",X:"Can’t tell"})[pick.choice] : "Unanswered";
+      [p.id,p.axis,p.title,label,pick?`${pick.theme}; ${pick.reducedMotion?"reduced":"full"} motion`:"—"].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});
+      $("pick-rows").append(tr);
+    });
+  }
+  function update() {
+    document.documentElement.dataset.theme=state.theme;
+    $("theme").textContent=state.theme==="dark"?"Use light theme":"Use dark theme";
+    $("progress").textContent=`${Object.keys(state.picks).length} / ${PAIRS.length} answered`;
+    $("motion-note").textContent=motionQuery.matches?"Reduced motion is on. Motion comparisons are instant; Can’t tell records that limit.":"Motion is on. Nothing moves until you activate a specimen.";
+    sections.forEach((section,i)=>{
+      const pick=state.picks[PAIRS[i].id];
+      section.querySelectorAll("[data-pick]").forEach(button=>button.setAttribute("aria-pressed",String(pick?.choice===button.dataset.pick)));
+      section.querySelectorAll(".option").forEach((option,j)=>option.dataset.selected=String(pick?.choice===(j===0?"A":"B")));
+      section.querySelector(".pick-state").textContent=pick?`Recorded: ${{A:PAIRS[i].a,B:PAIRS[i].b,N:"Neither",X:"Can’t tell"}[pick.choice]}. Change it at any time.`:"No pick yet";
+    });
+    renderResults();
+  }
+  function show(next,focus=true) {
+    index=Math.max(0,Math.min(PAIRS.length-1,next));
+    sections.forEach((section,i)=>section.hidden=i!==index);
+    $("probe").hidden=false;$("results").hidden=true;$("jump").value=String(index);
+    $("previous").disabled=index===0;$("next").disabled=index===PAIRS.length-1;
+    if(focus) $(PAIRS[index].id+"-title").focus();
+  }
+  function choose(choice) {
+    state.picks[PAIRS[index].id]={choice,at:new Date().toISOString(),theme:state.theme,reducedMotion:motionQuery.matches};
+    persist();update();
+    // A pick moves on to the next pair, so the A / B / N keys alone get through all of them;
+    // Previous, or the left arrow, comes back to change one.
+    if(index<PAIRS.length-1)show(index+1);
+  }
+  function demo(button) {
+    const stage=button.closest(".stage"),kind=button.dataset.demo,status=stage.querySelector(".demo-status");
+    if(kind==="toggle") {const on=button.getAttribute("aria-pressed")!=="true";button.setAttribute("aria-pressed",String(on));status.textContent=on?"Lights on":"Lights off";}
+    if(kind==="tab") {const tabs=button.closest(".tabs");tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));tabs.querySelector(".indicator").style.transform=`translateX(${Number(button.dataset.index)*75}px)`;status.textContent=button.textContent+" selected";}
+    if(kind==="save") status.textContent="[SAVED]";
+    if(kind==="send") status.textContent="Demo clearance sent";
+    if(kind==="press") status.textContent="Press recorded";
+    if(kind==="hit") {const n=Number(button.dataset.count||0)+1;button.dataset.count=n;status.textContent=`${n} activations`;}
+    if(kind==="delete-undo") {stage.querySelector(".draft").hidden=true;button.hidden=true;stage.querySelector(".local-toast").hidden=false;stage.querySelector('[data-demo="restore"]').focus();}
+    if(kind==="ask-delete") {stage.querySelector(".confirm-box").hidden=false;button.hidden=true;stage.querySelector('[data-demo="confirm-delete"]').focus();}
+    if(kind==="cancel-delete") {stage.querySelector(".confirm-box").hidden=true;const trigger=stage.querySelector('[data-demo="ask-delete"]');trigger.hidden=false;trigger.focus();}
+    if(kind==="confirm-delete") {stage.querySelector(".draft").hidden=true;stage.querySelector(".confirm-box").hidden=true;const restore=stage.querySelector('[data-demo="restore"]');restore.hidden=false;restore.focus();status.textContent="Draft removed";}
+    if(kind==="restore") {stage.querySelector(".draft").hidden=false;const toast=stage.querySelector(".local-toast"),confirm=stage.querySelector(".confirm-box");if(toast)toast.hidden=true;if(confirm){confirm.hidden=true;button.hidden=true;status.textContent="Draft restored";}const trigger=stage.querySelector('[data-demo="delete-undo"], [data-demo="ask-delete"]');trigger.hidden=false;trigger.focus();}
+  }
+  document.addEventListener("click",event=>{
+    const pick=event.target.closest("[data-pick]");if(pick)choose(pick.dataset.pick);
+    const button=event.target.closest("[data-demo]");if(button)demo(button);
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat)return;
+    const target=event.target;
+    if(target.matches("input,textarea,select")||target.isContentEditable)return;
+    if(event.key===" "&&target.matches('[data-demo="press"]'))target.classList.add("held");
+    if(event.key==="Enter"&&target.matches(".option")&&target.closest("#p18")){event.preventDefault();demo(target.querySelector('[data-demo="send"]'));return;}
+    if($("probe").hidden)return;
+    const key=event.key.toUpperCase();if(["A","B","N","X"].includes(key)){event.preventDefault();choose(key);}if(event.key==="ArrowRight"&&index<PAIRS.length-1){event.preventDefault();show(index+1);}if(event.key==="ArrowLeft"&&index>0){event.preventDefault();show(index-1);}
+  });
+  document.addEventListener("keyup",event=>{if(event.key===" ")document.querySelectorAll(".held").forEach(el=>el.classList.remove("held"));});
+  document.addEventListener("focusout",event=>event.target.classList?.remove("held"));
+  $("previous").addEventListener("click",()=>show(index-1));
+  $("next").addEventListener("click",()=>show(index+1));
+  $("jump").addEventListener("change",event=>show(Number(event.target.value)));
+  $("theme").addEventListener("click",()=>{state.theme=state.theme==="light"?"dark":"light";persist();update();});
+  $("show-results").addEventListener("click",()=>{$("probe").hidden=true;$("results").hidden=false;renderResults();$("results-title").focus();});
+  $("back").addEventListener("click",()=>show(index));
+  $("reset").addEventListener("click",()=>{
+    if(Object.keys(state.picks).length===0){$("toast-text").textContent="No picks to reset.";$("toast").hidden=false;$("undo-reset").hidden=!undo;return;}
+    undo=JSON.parse(JSON.stringify(state.picks));state.picks={};persist();update();
+    $("toast-text").textContent="Picks reset. Undo stays available until dismissed or this page closes.";$("undo-reset").hidden=false;$("toast").hidden=false;$("undo-reset").focus();
+  });
+  $("undo-reset").addEventListener("click",()=>{if(!undo)return;state.picks={...undo,...state.picks};undo=null;persist();update();$("toast").hidden=true;$("reset").focus();});
+  $("dismiss-toast").addEventListener("click",()=>{undo=null;$("toast").hidden=true;$("reset").focus();});
+  function exportData() {
+    const payload={...state,exportedAt:new Date().toISOString(),axisTallies:totals(),comparisons:PAIRS,limits:"18 authored comparisons; A/B tallies are not a universal preference score. Neither and Can’t tell remain separate."};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="twr-ui-preferences-v1.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    $("export-status").textContent="JSON download requested. Browser download completion is not observable here.";
+  }
+  $("export").addEventListener("click",exportData);
+  document.querySelector("[data-width]").addEventListener("input",event=>{const width=event.target.value;$("p16").querySelectorAll(".balance-heading").forEach(h=>h.style.width=width+"px");event.target.nextElementSibling.textContent=width+"px";});
+  motionQuery.addEventListener("change",update);
+  if(!CSS.supports("text-wrap","balance")) $("support-note").textContent="Balanced wrapping is unsupported in this browser; pair 16 cannot distinguish its options.";
+  if(!CSS.supports("transition-timing-function","linear(0, 1)")) $("support-note").textContent+=" Sampled CSS springs are unsupported; ease-out is used. Pairs 11 and 12 do not reproduce the catalogue curve.";
+  $("storage").textContent=storageMessage;
+  window.UIPREF=Object.freeze({schemaVersion:SCHEMA_VERSION,export:exportData,results:()=>JSON.parse(JSON.stringify(totals()))});
+  update();show(0,false);
+})();
+</script></body></html>

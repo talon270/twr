@@ -488,7 +488,7 @@ impl World {
         let on_old = |d: &str| weather::end_flow(d) == Some(old);
         let queued = t.final_queue.iter().chain(&t.stand_queue).filter(|d| on_old(d.rwy)).count();
         let aircraft = self.aircraft.iter().filter(|a| match &a.phase {
-            Phase::Final(d) | Phase::Landing(d) | Phase::GoAround(d) | Phase::LinedUp(d) | Phase::TakeoffRoll(d) | Phase::Airborne(d) => on_old(d),
+            Phase::Final(d) | Phase::Landing(d) | Phase::GoAround(d) | Phase::LinedUp(d) | Phase::TakeoffRoll(d) | Phase::RejectedRoll(d) | Phase::Airborne(d) => on_old(d),
             Phase::Departed(_) | Phase::ShutDown => false,
             _ => !a.arrival && a.assigned.is_some_and(on_old),
         });

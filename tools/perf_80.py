@@ -6,16 +6,18 @@ clock paused, and the frames are timed while they push, so 60 or so move at
 once. The ground conflict check grows with moving aircraft, and a pushback
 is a mover in it.
 
-Why not taxi them on to the runway, as B9 first did: Surge ends on its third
-incident (score.rs SURGE_INCIDENTS), and 62 uncontrolled pushes give three
-GROUND incidents before they reach Holding (seed 1, 2026-11-10). The ended
-world stops moving, and its result dialog then took the taxi loop's Enter
-and restarted an empty world. Peak cannot stand in: it reaches 37 aircraft,
-not 80, before its 30 minutes run out. A timing taken after the shift ended
-is printed as INVALID, never as a number.
+Why not taxi them on to the runway, as B9 first did: 62 uncontrolled pushes
+give GROUND incidents before they reach Holding (seed 1, 2026-11-10), and the
+B9 taxi loop's Enter once restarted an ended world. A timing taken after the
+shift ended is printed as INVALID, never as a number.
 
-Surge with nobody at the controls fills the airport: departures wait on
-stands, arrivals circle. `app.frame` is wrapped to time the sim step plus the
+Peak with nobody at the controls fills the airport: departures wait on
+stands, arrivals circle. Until 2026-11-14 this was an idle Surge; since a
+Surge ends on its third strike (a no-clearance go-around counts), an idle
+Surge stops at 215 to 480 real s with 4 to 7 aircraft, and all 8 states
+printed INVALID (2026-11-16). Peak has no time limit and no strike end, so it
+runs until the airport holds 80. Medians from before 2026-11-16 are Surge
+seed 1, a different world: compare them as "80 aircraft", not same-world. `app.frame` is wrapped to time the sim step plus the
 canvas draw; rAF intervals give the whole frame, strips included. The launch
 flags put headless Chromium on the real GPU; without them it draws in
 software (SwiftShader), and at 2x pixel density every frame then takes
@@ -23,7 +25,7 @@ about 50 ms. That is a property of the test rig, not of the page.
 
 The "-lvp" states (PLAN-lvp.md step 9) time the same thing with the LSA
 outline drawn. Scored modes take fog from the seed only (`App.set_lvp`
-refuses outside Practice), and Surge seed 58 is the first that draws it, so
+refuses outside Practice), and seed 58 is the first that draws it, so
 those states run a different world from seed 1: compare their medians as
 "outline drawn", not as a same-world A/B.
 """
@@ -31,7 +33,8 @@ from __future__ import annotations
 import pathlib, statistics, sys
 from playwright.sync_api import sync_playwright
 
-PAGE = (pathlib.Path(__file__).resolve().parents[1] / "dist" / "index.html").as_uri()
+# An optional page path, so an older build can be timed beside the current one.
+PAGE = (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[1] / "dist" / "index.html").resolve().as_uri()
 
 def app(pg, e):
     return pg.evaluate(f"(() => {{ const a = TWR.app; return {e}; }})()")
@@ -40,8 +43,10 @@ def pct(xs, p):
     xs = sorted(xs)
     return xs[min(len(xs) - 1, int(p / 100 * len(xs)))]
 
-# The first Surge seed whose shift draws LVP (World::shift(58, Surge).lvp(),
-# probed 2026-11-11; seeds 61, 110, 183, 213 follow).
+# The first seed whose shift draws LVP (World::shift(58, Surge).lvp(),
+# probed 2026-11-11; seeds 61, 110, 183, 213 follow). The draw reads the seed
+# and its wind, not the mode, so Peak seed 58 draws it too; the LVP check
+# below prints INVALID if it does not.
 LVP_SEED = 58
 
 MOVING = "['Pushback', 'Taxi'].includes(a.phase(i))"
@@ -69,14 +74,15 @@ with sync_playwright() as pw:
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         lvp = state.endswith("-lvp")
-        pg.goto(PAGE + f"?mode=surge&seed={LVP_SEED if lvp else 1}"); pg.wait_for_timeout(600)
+        pg.goto(PAGE + f"?mode=peak&seed={LVP_SEED if lvp else 1}"); pg.wait_for_timeout(600)
         tag = pg.evaluate("!document.getElementById('lvp-tag').hidden")
         if app(pg, "a.lvp()") != lvp or tag != lvp:
             print(f"{state}: INVALID, LVP is {app(pg, 'a.lvp()')} and the tag shows {tag}, expected {lvp}")
             ctx.close()
             continue
         live = "Array.from({length: a.count()}, (_, i) => i).filter(i => !a.gone(i))"
-        while app(pg, f"{live}.length") < 80 and not app(pg, "a.over()"):
+        # Three real hours at most: a fill that cannot reach 80 stops and says so.
+        while app(pg, f"{live}.length") < 80 and not app(pg, "a.over()") and app(pg, "a.real_s()") < 3 * 3600:
             app(pg, "a.fast_forward(600)")
         n_live = app(pg, f"{live}.length")
         n_circ = app(pg, f"{live}.filter(i => a.phase(i).startsWith('GoAround') && a.strip_state(i).includes('final again')).length")
@@ -100,7 +106,9 @@ with sync_playwright() as pw:
         if state.startswith("moving"):
             print(f"  moving at the end: {app(pg, f'{live}.filter(i => {MOVING}).length')}; incidents {app(pg, 'a.incident_count()')}")
         if app(pg, "a.over()"):
-            print("  INVALID: the Surge ended during the timing, so the world stopped moving")
+            print("  INVALID: the shift ended during the timing, so the world stopped moving")
+        elif n_live < 80:
+            print(f"  INVALID: the fill stopped at {n_live} aircraft after {app(pg, 'a.real_s()'):.0f} real s, not 80")
         else:
             print(f"  app.frame (sim + canvas): median {statistics.median(wk):.2f} ms, p95 {pct(wk, 95):.2f}, max {max(wk):.2f}")
             print(f"  whole frame (rAF gap):    median {statistics.median(gp):.2f} ms, p95 {pct(gp, 95):.2f}, max {max(gp):.2f}; frames over 20 ms: {sum(g > 20 for g in gp)}")

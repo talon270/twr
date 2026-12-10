@@ -75,6 +75,8 @@ fn waiting(w: &World, i: usize, occupied: &[bool]) -> bool {
     match &a.phase {
         Phase::OnStand => stand_ready(w, a),
         Phase::Holding | Phase::HoldPosition => true,
+        // Stopped after a cancelled take-off, waiting for T to vacate.
+        Phase::RejectedRoll(_) => a.speed_mdm == 0,
         // Waiting while traffic uses the runway is the rule, not delay.
         Phase::HoldShort(name) => w.airport.runways.iter().position(|r| &r.name == name).is_some_and(|r| !occupied[r]),
         Phase::LinedUp(_) => lined_up_free(w, i),
@@ -96,6 +98,8 @@ impl World {
         match &a.phase {
             Phase::OnStand => stand_ready(self, a),
             Phase::Holding => true,
+            // A cancelled take-off, stopped on the runway: it needs T.
+            Phase::RejectedRoll(_) => a.speed_mdm == 0,
             Phase::LinedUp(_) => lined_up_free(self, i),
             // V2: under LVP, C must wait while the LSA is busy (A7).
             Phase::Final(_) => !a.cleared_to_land && self.lsa_blocker(i).is_none(),

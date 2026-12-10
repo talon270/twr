@@ -29,6 +29,11 @@ use crate::TICK_HZ;
 const MDM_PER_DM: u64 = 1000;
 /// Milli-decimetres in a metre, for rules written in metres.
 pub const MDM_PER_M: u64 = 10_000;
+/// Knots, for messages: mdm per tick to m/s (x TICK_HZ / MDM_PER_M), then
+/// x 1.944.
+fn kt(mdm_per_tick: u64) -> u64 {
+    (mdm_per_tick as f64 * f64::from(TICK_HZ) / MDM_PER_M as f64 * 1.943_84).round() as u64
+}
 
 /// Taxi speed per tick at 20 Hz: 5 dm, so 10 m/s, about 19 kt. One speed for
 /// straight and turning taxi until turns get their own.
@@ -45,6 +50,13 @@ pub const ROTATE_MDM_PER_TICK: u64 = 37_500;
 /// TAKEOFF_ACCEL_MDM per tick until ROTATE_MDM_PER_TICK, so 750 ticks
 /// (37.5 s game). The wake timer counts on this being the same for all.
 pub const ROLL_TICKS: u64 = ROTATE_MDM_PER_TICK / TAKEOFF_ACCEL_MDM;
+/// Cancel take-off cut-off, 60 m/s: 80% of rotate speed, a stand-in for V1
+/// (PLAN-cancel-takeoff.md A2). Authored: the research has no V1 for any
+/// type. Above it H is refused and the pilot continues. At the cut-off the
+/// roll has used v^2 / 2a = 900 m and braking at LAND_DECEL_MDM takes
+/// v^2 / 2d = 1,125 m more: 2,025 m, inside MIN_TAKEOFF_RUN_M (2,030 m), so
+/// a cancel at the cut-off still stops on the runway from any legal entry.
+pub const CANCEL_MAX_MDM_PER_TICK: u64 = ROTATE_MDM_PER_TICK * 4 / 5;
 /// Climb-out speed cap, 90 m/s, until the aircraft leaves the runway's end.
 pub const CLIMB_MDM_PER_TICK: u64 = 45_000;
 /// Distance short of a runway node to stop when no OSM holding point is on
@@ -172,6 +184,10 @@ pub enum Phase {
     /// On the runway, facing down this designator, waiting for K.
     LinedUp(String),
     TakeoffRoll(String),
+    /// Take-off cancelled (H during the roll): braking on this designator's
+    /// run at LAND_DECEL_MDM, then stopped where it is, still on the runway,
+    /// until T taxis it off (PLAN-cancel-takeoff.md).
+    RejectedRoll(String),
     Airborne(String),
     Departed(String),
     /// Landing roll on this designator. With an exit it brakes to reach
@@ -483,6 +499,13 @@ impl Aircraft {
                 self.speed_mdm = (self.speed_mdm + TAKEOFF_ACCEL_MDM).min(CLIMB_MDM_PER_TICK);
                 self.speed_mdm
             }
+            Phase::RejectedRoll(_) => {
+                self.speed_mdm = self.speed_mdm.saturating_sub(LAND_DECEL_MDM);
+                if self.speed_mdm == 0 {
+                    return;
+                }
+                self.speed_mdm
+            }
             Phase::Landing(_) if self.exit.is_some() => {
                 // Brake as late as possible: the highest speed from which
                 // LAND_DECEL_MDM still makes taxi speed at the exit node.
@@ -557,6 +580,11 @@ impl Aircraft {
                     None => Phase::Holding,
                 },
                 Phase::TakeoffRoll(d) | Phase::Airborne(d) => Phase::Departed(d),
+                // Braked to the runway's end: stopped there, still on it.
+                Phase::RejectedRoll(d) => {
+                    self.speed_mdm = 0;
+                    Phase::RejectedRoll(d)
+                }
                 Phase::Landing(d) => Phase::Landing(d),
                 // A route that ends through a stand link ends on the stand.
                 _ if self.route.edges.last().is_some_and(|&e| ap.edges[e as usize].kind == EdgeKind::StandLink)
@@ -778,6 +806,7 @@ impl Aircraft {
             _ if self.exit.as_ref().is_some_and(|x| self.pos_mdm < x.vacate_mdm) => {
                 return Err("still vacating the runway: T once clear".into());
             }
+            Phase::RejectedRoll(_) if self.speed_mdm > 0 => return Err("still braking: T once stopped".into()),
             // Lined up means stopped at the entry node, not rolling down the run.
             Phase::LinedUp(_) => {
                 let at = self.route.nodes[0];
@@ -808,8 +837,41 @@ impl Aircraft {
             self.set_route(route, ap, g);
             self.start_rolling();
         }
+        let rejected = matches!(self.phase, Phase::RejectedRoll(_));
         self.phase = if self.on_edge() { Phase::Taxi } else { Phase::Holding };
+        if rejected {
+            // Already on this runway: no hold short of it on the way off.
+            // Without this, next_hold put a hold line 90 m before the next
+            // runway node and the aircraft stopped there, still on the runway.
+            let rwy = g.runway_at[self.route.nodes[0] as usize];
+            let on_it: Vec<usize> = crossings(ap, g, &self.route, 0, 0).into_iter().filter(|c| Some(c.runway) == rwy).map(|c| c.first).collect();
+            self.cleared.extend(on_it);
+            self.limit = self.next_hold(ap, g);
+            // Stopped on a take-off run, which has no hold-short span, so the
+            // span test in `on_runway` cannot see it (conflict.rs:179). Mark
+            // where the new route leaves the runway, as a landing's exit does:
+            // the runway stays occupied until HOLD_SHORT_M past that node.
+            self.exit = Some(self.leave_runway(ap, g)?);
+        }
         Ok(())
+    }
+
+    /// The point where the route leaves the runway it starts on, as an
+    /// exit: the last runway node, and HOLD_SHORT_M down the taxiway past
+    /// it (capped at the route's end).
+    fn leave_runway(&self, ap: &Airport, g: &Graph) -> Result<Exit, String> {
+        let k = (1..self.route.nodes.len())
+            .find(|&k| g.runway_at[self.route.nodes[k] as usize].is_none() && ap.edges[self.route.edges[k - 1] as usize].kind != EdgeKind::Runway)
+            .ok_or("that route stays on the runway: taxi it off")?;
+        let end = self.dist_to(self.route.edges.len(), g);
+        let at_mdm = self.dist_to(k - 1, g);
+        Ok(Exit {
+            node: self.route.nodes[k - 1],
+            name: ap.edges[self.route.edges[k - 1] as usize].name.clone(),
+            at_mdm,
+            vacate_mdm: (self.dist_to(k, g) + HOLD_SHORT_M * MDM_PER_M).min(end),
+            run_mdm: 0,
+        })
     }
 
     /// C3 reroute: a route planned from a node the aircraft has since rolled
@@ -836,6 +898,16 @@ impl Aircraft {
     /// H: stop where you are; H again: continue. Either way it replaces any
     /// hold point or give way: a give way released later must not undo an H.
     pub fn hold(&mut self) -> Result<(), String> {
+        // During the roll H is cancel take-off ("HOLD POSITION, CANCEL
+        // TAKE-OFF"), refused above the V1 stand-in.
+        if let Phase::TakeoffRoll(d) = &self.phase {
+            if self.speed_mdm > CANCEL_MAX_MDM_PER_TICK {
+                return Err(format!("too fast to stop ({} kt, cut-off {} kt): continuing", kt(self.speed_mdm), kt(CANCEL_MAX_MDM_PER_TICK)));
+            }
+            self.phase = Phase::RejectedRoll(d.clone());
+            self.stop = None;
+            return Ok(());
+        }
         self.phase = match self.phase {
             Phase::Taxi => Phase::HoldPosition,
             Phase::HoldPosition => Phase::Taxi,
@@ -1066,7 +1138,8 @@ impl Aircraft {
             out.push('P');
         }
         let vacating = self.exit.as_ref().is_some_and(|x| self.pos_mdm < x.vacate_mdm);
-        if !vacating && !matches!(self.phase, Phase::OnStand | Phase::Pushback | Phase::LineUp(_) | Phase::TakeoffRoll(_) | Phase::Airborne(_) | Phase::Departed(_) | Phase::Landing(_) | Phase::Final(_) | Phase::GoAround(_) | Phase::ShutDown) {
+        let braking = matches!(self.phase, Phase::RejectedRoll(_)) && self.speed_mdm > 0;
+        if !vacating && !braking && !matches!(self.phase, Phase::OnStand | Phase::Pushback | Phase::LineUp(_) | Phase::TakeoffRoll(_) | Phase::Airborne(_) | Phase::Departed(_) | Phase::Landing(_) | Phase::Final(_) | Phase::GoAround(_) | Phase::ShutDown) {
             out.push('T');
         }
         if ok(&|a| a.hold()) {

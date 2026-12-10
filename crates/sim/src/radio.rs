@@ -33,6 +33,8 @@ pub const PHRASES: &[(char, &str)] = &[
     ('P', "PUSHBACK"),
     ('T', "TAXI"),
     ('H', "HOLD POSITION"),
+    // H during a take-off roll (PLAN-cancel-takeoff.md). Offered only then.
+    ('H', "CANCEL TAKEOFF"),
     ('\r', "CONTINUE"),
     ('B', "BACKTRACK"),
     ('-', "TAXI SLOWER"),
@@ -51,7 +53,8 @@ fn words(line: &str) -> Vec<String> {
 }
 
 /// The aircraft a callsign names, among those that accept any verb now.
-/// An aircraft that accepts nothing (departed, shut down, rolling) is not
+/// An aircraft that accepts nothing (departed, shut down, rolling past the
+/// cancel cut-off) is not
 /// on the frequency as far as the composer is concerned.
 fn find(w: &World, cs: &str) -> Option<usize> {
     (0..w.aircraft.len()).find(|&i| w.aircraft[i].callsign.eq_ignore_ascii_case(cs) && !legal_keys(w, i).is_empty())
@@ -82,7 +85,7 @@ pub fn next_tokens(w: &World, line: &str) -> Vec<String> {
     let rest = &ws[1..];
     let ok = legal_keys(w, i);
     for &(k, phrase) in PHRASES {
-        if !ok.contains(&k) {
+        if !ok.contains(&k) || !fits(w, i, phrase) {
             continue;
         }
         let pw = words(phrase);
@@ -217,11 +220,23 @@ pub fn parse(w: &World, line: &str) -> Result<(usize, char), String> {
     if said.is_empty() {
         return Err(format!("{cs}: say the instruction"));
     }
-    PHRASES
-        .iter()
-        .find(|(_, p)| *p == said)
-        .map(|&(k, _)| (i, k))
-        .ok_or_else(|| format!("{cs}: \"{said}\" is not an instruction"))
+    let (k, p) = PHRASES.iter().find(|(_, p)| *p == said).ok_or_else(|| format!("{cs}: \"{said}\" is not an instruction"))?;
+    if !fits(w, i, p) {
+        return Err(format!("{cs} is not rolling: nothing to cancel"));
+    }
+    Ok((i, *k))
+}
+
+/// Phrases that share a key but not a phase. CANCEL TAKEOFF and HOLD
+/// POSITION are both H; only a rolling aircraft is offered CANCEL TAKEOFF,
+/// and a rolling one is offered only that.
+fn fits(w: &World, i: usize, phrase: &str) -> bool {
+    let rolling = matches!(w.aircraft[i].phase, crate::Phase::TakeoffRoll(_));
+    match phrase {
+        "CANCEL TAKEOFF" => rolling,
+        "HOLD POSITION" => !rolling,
+        _ => true,
+    }
 }
 
 

@@ -175,7 +175,8 @@ pub fn on_runway(a: &Aircraft, ap: &Airport, g: &Graph) -> Option<usize> {
     match &a.phase {
         Phase::OnStand | Phase::Departed(_) | Phase::Final(_) | Phase::ShutDown => None,
         Phase::GoAround(_) => first.filter(|_| a.over_runway()),
-        Phase::LinedUp(_) | Phase::TakeoffRoll(_) | Phase::Airborne(_) | Phase::Landing(_) => first,
+        // A cancelled roll stops on its run, which has no hold-short span.
+        Phase::LinedUp(_) | Phase::TakeoffRoll(_) | Phase::RejectedRoll(_) | Phase::Airborne(_) | Phase::Landing(_) => first,
         // C3: a backtrack rolls along the runway itself, end to end. Its
         // route has no hold-short span, so the span test below misses it.
         Phase::LineUp(_) if a.on_runway_route(ap) => first,
@@ -403,7 +404,7 @@ impl Monitor {
 
     /// On the ground or rolling, with its body inside `d`'s LSA.
     fn in_lsa(&self, a: &Aircraft, ap: &Airport, g: &Graph, d: &Dir) -> bool {
-        (on_ground_net(a) || matches!(a.phase, Phase::Landing(_) | Phase::TakeoffRoll(_))) && self.lsa.contains(d, a.pos_m(ap, g), BODY_M as f64)
+        (on_ground_net(a) || matches!(a.phase, Phase::Landing(_) | Phase::TakeoffRoll(_) | Phase::RejectedRoll(_))) && self.lsa.contains(d, a.pos_m(ap, g), BODY_M as f64)
     }
 
     fn dir(&self, desig: &str) -> Option<&Dir> {
@@ -443,6 +444,14 @@ impl Monitor {
             d.there_at_roll = ac.iter().enumerate().filter(|&(j, y)| j != i && on_runway(y, ap, g) == Some(d.rwy)).map(|(_, y)| y.callsign.clone()).collect();
             self.departures.push(d);
         }
+    }
+
+    /// Called when H cancels aircraft `callsign`'s take-off: its record would
+    /// otherwise predict a lift-off at roll + ROLL_TICKS that never comes, and
+    /// `wake_wait` would hold the next departure behind a wake that is not
+    /// there. Kept until lift-off, it was never pruned either.
+    pub fn on_rejected(&mut self, callsign: &str) {
+        self.departures.retain(|d| d.callsign != callsign || d.airborne_tick.is_some());
     }
 
     /// Called on the tick an aircraft lifts off: the wake check (W1-W3),

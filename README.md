@@ -20,7 +20,7 @@ Rebuild after a change:
 
 ```sh
 ./build.sh                                        # dist/index.html, copied to docs/index.html
-cargo test --release --workspace                  # 157 tests, about 5 min
+cargo test --release --workspace                  # 164 tests, about 5 min
 python3 tools/verify_b9.py /tmp/twr-shots         # Playwright, real clicks
 cargo run -p twr-osm -- VIDP                      # re-extract after editing data/vidp.overrides.toml
 ```
@@ -41,7 +41,7 @@ wasm-bindgen version before it builds. It also copies the page to
 | `S` | push back, then taxi on the previewed route |
 | `T`, click a stand, hold or runway entry, `Enter` | taxi on the previewed route |
 | click a taxiway while taxiing | route via it; right-click avoids it; click again to undo |
-| `H` | hold position |
+| `H` | hold position; during a take-off roll, cancel take-off (refused above 117 kt, the V1 stand-in) |
 | `X` | cross the runway held short of |
 | `L` | line up |
 | `K` | clear for takeoff |
@@ -174,6 +174,7 @@ runway ahead is refused, with the metres in the message.
 | Climb 175 kt and approach 136 kt match the A320neo (EUROCONTROL, FAA) | one speed set for every type: taxi 10 m/s, push 1 m/s, 2 m/s² to 75 m/s rotation | per-type speeds; VR is a gap for every type in the research |
 | Radio telephony for 68 operators (FAA JO 7340.2P) | pilot go-arounds 5%, windshear 3% on gusty shifts | — |
 | Landing roll inside DIAL's 40–45 s runway occupancy | 60 s stand grace, 60 s "delayed" threshold, Surge ends at 3 strikes (3 is your call; counting no-clearance go-arounds is the 2026-11-13 audit's) | — |
+| ICAO phraseology for cancel take-off: `HOLD POSITION, CANCEL TAKE-OFF` | a cancel cut-off of 60 m/s (117 kt, 80% of rotation) stands in for V1; the aircraft brakes at the landing rate, 1.6 m/s², and stops on the runway until you taxi it off | per-type V1 and rejected-take-off braking (the 1.1 weight model) |
 | AD 2.22 VIII sets the 2 NM (3,704 m) LVP clearance deadline | 5 NM final spacing, plus an empty LSA before the next arrival joins; set from the sim's LSA clearance timing | an LVP rate for IGI; ten forced-LVP Peak shifts run clean under the test controller, which is not a measured rate |
 | Six AD 2.24 LSA charts, traced as 22 vector stations in `data/vidp.lsa.csv` | straight edges between stations, scaled by each chart's runway fill against OSM because the scale bars disagree with the runway lengths | surveyed LSA boundaries; these are chart shapes mapped to the sim, not surveyed polygons |
 | AD 2.22 VIII Tables 2–3 supply 89 west and 92 east taxiway names in `data/vidp.lvp.csv` | a named taxiway outside the flow's set costs 4× its length; the graph lacks F6, H1, H6, Link 19 west and D8, D9, F6, G1, G2, Link 19 east | add the missing taxiways to the airport graph |

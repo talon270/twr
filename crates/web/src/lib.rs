@@ -671,6 +671,8 @@ impl App {
             Phase::LineUp(r) => format!("Lining up {r}"),
             Phase::LinedUp(d) => format!("Lined up {d}, {} m ahead", m(a.metres_left(g))),
             Phase::TakeoffRoll(d) => format!("Takeoff roll {d}, {} kt", kt(a.speed_mdm)),
+            Phase::RejectedRoll(d) if a.speed_mdm > 0 => format!("Take-off cancelled {d}, braking, {} kt", kt(a.speed_mdm)),
+            Phase::RejectedRoll(d) => format!("Take-off cancelled {d}, stopped on the runway · T to vacate"),
             Phase::Airborne(d) => format!("Airborne {d}, {} kt", kt(a.speed_mdm)),
             Phase::Departed(d) => format!("Departed {d}"),
             Phase::Landing(d) => match &a.exit {
@@ -704,7 +706,7 @@ impl App {
         match a.phase {
             Phase::OnStand if !self.world.requesting(i) => 4,
             Phase::OnStand | Phase::Pushback => 0,
-            Phase::LineUp(_) | Phase::LinedUp(_) | Phase::TakeoffRoll(_) | Phase::Airborne(_) => 2,
+            Phase::LineUp(_) | Phase::LinedUp(_) | Phase::TakeoffRoll(_) | Phase::RejectedRoll(_) | Phase::Airborne(_) => 2,
             Phase::Final(_) | Phase::Landing(_) | Phase::GoAround(_) => 3,
             _ => 1,
         }
@@ -945,10 +947,13 @@ impl App {
         let Some(i) = self.selected else { return "Click an aircraft to select it".into() };
         match &self.mode {
             Mode::Idle => {
+                // H during a take-off roll is cancel take-off (PLAN-cancel-takeoff.md).
+                let rolling = matches!(self.world.aircraft[i].phase, Phase::TakeoffRoll(_));
                 let words = |c: char| match c {
                     'P' => "P push".to_string(),
                     'S' => "S push + taxi".into(),
                     'T' => "T taxi".into(),
+                    'H' if rolling => "H cancel take-off".into(),
                     'H' => "H hold".into(),
                     'X' => "X cross".into(),
                     'L' => "L line up".into(),
@@ -1082,10 +1087,12 @@ impl App {
         if !matches!(self.mode, Mode::Idle) {
             return Vec::new();
         }
+        let rolling = matches!(self.world.aircraft[i].phase, Phase::TakeoffRoll(_));
         let label = |c: char| match c {
             'P' => "Push",
             'S' => "Push + taxi",
             'T' => "Taxi",
+            'H' if rolling => "Cancel take-off",
             'H' => "Hold",
             'X' => "Cross",
             'L' => "Line up",

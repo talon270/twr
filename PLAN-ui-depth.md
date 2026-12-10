@@ -86,4 +86,17 @@ p09 picked mixed case; the result title and title-screen heading are uppercase (
 
 Screenshots (scratchpad, not the project): Practice at 1500 and 1920 in both themes, a Peak shift at 40 aircraft, and its result dialog. Checked by eye: the toggle merge above, found and fixed; nothing else.
 
-**Not done.** `perf_80.py` was not run; a shadow on every control could cost paint time at 80 aircraft, and that has not been measured. The README does not describe the look, so it needs no change. Commit and push each need your yes.
+**Perf, 2026-11-16: no regression shown.** `perf_80.py` (repaired to fill an idle Peak; `PLAN-cancel-takeoff.md` is in the new page too) timed the pre-restyle page `76f21df:docs/index.html` (A) and the current build (B) alternately, A B A B. `app.frame` medians, ms:
+
+| State | A1 | A2 | B1 | B2 |
+|---|---|---|---|---|
+| parked 1500, dpr 1 | 3.8 | 5.0 | 3.8 | 5.4 |
+| parked 1920, dpr 1 | 4.5 | 3.7 | 4.7 | 4.3 |
+| parked 1500, dpr 2 | 5.6 | 4.1 | 4.4 | 4.2 |
+| moving 1500, dpr 1 | 6.7 | 5.5 | 4.9 | 5.4 |
+| moving 1920, dpr 1 | 8.0 | 6.2 | 5.9 | 6.35 |
+| parked-lvp 1500 | 6.2 | 3.8 | 4.8 | 4.75 |
+| parked-lvp 1920 | 4.0 | 3.9 | 4.0 | 5.9 |
+| moving-lvp 1500 | 4.7 | 4.5 | 5.6 | 6.2 |
+
+B sits inside A's spread in 7 of 8 states. moving-lvp reads about 1.3 ms higher on B in both pairs; two samples cannot separate that from noise. **The load average rose from 1.4 to between 3 and 7.5 during the runs** (other work on the machine), so every number is unconfirmed. The 23.3 ms moving-lvp read on the first repaired run (load 8) did not recur. The README does not describe the look, so it needs no change. Commit and push each need your yes.

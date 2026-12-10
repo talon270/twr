@@ -446,8 +446,14 @@ impl World {
         self.aircraft[i].set_exit(node, &self.airport, &self.graph)
     }
 
+    /// H: hold position; during a take-off roll, cancel take-off.
     pub fn hold(&mut self, i: usize) -> Result<(), String> {
-        self.aircraft[i].hold()
+        let rolling = matches!(self.aircraft[i].phase, Phase::TakeoffRoll(_));
+        self.aircraft[i].hold()?;
+        if rolling {
+            self.monitor.on_rejected(&self.aircraft[i].callsign);
+        }
+        Ok(())
     }
 
     /// X. Held short: cross now. Still taxiing toward the hold line (C3):

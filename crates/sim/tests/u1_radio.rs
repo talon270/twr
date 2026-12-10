@@ -52,7 +52,15 @@ fn a_partial_word_completes_and_a_finished_phrase_offers_nothing() {
 fn every_offered_line_parses_to_its_verb() {
     let (w, i, _) = world();
     for &(k, phrase) in PHRASES {
-        assert_eq!(parse(&w, &format!("igo512  {}", phrase.to_lowercase())), Ok((i, k)), "{phrase}");
+        let got = parse(&w, &format!("igo512  {}", phrase.to_lowercase()));
+        // CANCEL TAKEOFF is H only during a roll (PLAN-cancel-takeoff.md);
+        // to anything else it would be a plain hold, so it is refused here.
+        // c5_cancel.rs parses it for a rolling aircraft.
+        if phrase == "CANCEL TAKEOFF" {
+            assert!(got.unwrap_err().contains("not rolling"), "{phrase}");
+            continue;
+        }
+        assert_eq!(got, Ok((i, k)), "{phrase}");
     }
 }
 
